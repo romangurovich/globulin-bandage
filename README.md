@@ -1,5 +1,12 @@
 # Hydrophilic Ligand Attachment at β6 of Hemoglobin β-Chain: Feasibility and Challenges
 
+### ▶ [Read the illustrated explainer](https://romangurovich.github.io/globulin-bandage/)
+
+The whole argument in seven figures, written for a non-specialist: what the sickle contact looks
+like when you measure it, why blocking a fifth of it is enough, which of the two faces to go after,
+and the predicted shape of the molecule that would do it. Every number on the page is computed by
+the scripts in this repository.
+
 > **See [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md) first.** Several claims below were checked against
 > the deoxy-HbS crystal structure (PDB 2HBS) and corrected inline. The headline corrections: β6 is
 > *exposed* in the free tetramer and buried on polymerization (not the reverse); covalent
@@ -81,7 +88,8 @@ what one scaffold can span, covalent handles, oxygen-affinity risk, and a recomm
 
 | file | what it is |
 | --- | --- |
-| [explainer.html](explainer.html) | illustrated explainer of the whole argument, written for a non-specialist |
+| [explainer.html](explainer.html) | source of the illustrated explainer — **[read it here](https://romangurovich.github.io/globulin-bandage/)** |
+| `build_page.py` → `docs/index.html` | wraps the explainer in a standalone HTML document; this is what GitHub Pages serves |
 | [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md) | critical review of this repo's claims, checked against PDB 2HBS |
 | [TARGET_PROGRAMS.md](TARGET_PROGRAMS.md) | the two target programs worked through, with a recommendation |
 | [SCREEN_DESIGN.md](SCREEN_DESIGN.md) | the βLys132 covalent fragment screen, assay cascade and decision gates |
