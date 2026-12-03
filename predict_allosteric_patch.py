@@ -1,9 +1,35 @@
-import numpy as np
-import matplotlib.pyplot as plt
-import torch
-from shared.loader import model, tokenizer
+"""SUPERSEDED -- kept for provenance only. Do not base conclusions on this script.
 
-# Mutated globulin-b sequence (TPVECS stretch present)
+Its residue score is `logits.mean(axis=1)`: the mean of the unnormalized masked-LM logits
+across the 30-token vocabulary at each position. That is not a probability, a conservation
+measure, a functional score or a druggability score, and nothing about it tracks allostery.
+Nothing is masked either, so the model is only reconstructing visible tokens. And a sliding
+window over the *sequence* is not a surface patch -- a patch is a spatial neighbourhood.
+
+The KSAVTALWG candidate in start_here/3.md came out of this score and is an artifact: of
+those nine residues only Ser9, Ala10 and Ala13 touch the polymerization contact, Trp15 is
+not at the interface at all, and the window excludes Thr4/Pro5/Val6, the three largest
+contributors on the donor side.
+
+Use predict_patch_from_structure.py instead. See SCIENCE_REVIEW.md section 3.1.
+"""
+
+import os
+
+import matplotlib
+import numpy as np
+import torch
+
+if not os.environ.get("DISPLAY"):
+    matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from shared.loader import model, tokenizer  # noqa: E402
+
+print(__doc__)
+
+# HbS beta-globin sequence, including the initiator Met (TPVEKS stretch present:
+# Thr4-Pro5-Val6-Glu7-Lys8-Ser9, with Val6 the sickle mutation).
 sequence = "MVHLTPVEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH"
 
 # TPVEKS stretch
@@ -83,4 +109,5 @@ plt.ylabel('Score')
 plt.legend()
 plt.tight_layout()
 plt.savefig('allosteric_patch.png', dpi=300)
-plt.show() 
+if os.environ.get("DISPLAY"):
+    plt.show() 
