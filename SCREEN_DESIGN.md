@@ -372,6 +372,14 @@ If the covalent arm fails Gate 1 but the NMR arm finds HbS-selective binders, th
 with a different endgame (reversible, higher dose). If both fail, the donor face is unliganded and
 that is a clean, early, cheap answer.
 
+## 8a. What calibrates this screen
+
+The donor face has exactly one positive control: β6 itself. Everything else about Program A is
+uncalibrated — the occupancy→c_sat transfer function, whether a blocked tetramer is excluded from the
+polymer, and what R-state stabilisation looks like in your hands (the confound most likely to produce
+a false positive here). All three are measurable on the *acceptor* side, where four genetic positive
+controls exist. See [PROBE_CAMPAIGN.md](PROBE_CAMPAIGN.md) §8; run it alongside, not afterwards.
+
 ## 9. Risks specific to this plan
 
 - **α-amine dominance.** Mitigated by the β:α filter, site mapping, and leading with iminoboronates

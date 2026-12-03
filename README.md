@@ -84,8 +84,10 @@ what one scaffold can span, covalent handles, oxygen-affinity risk, and a recomm
 | [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md) | critical review of this repo's claims, checked against PDB 2HBS |
 | [TARGET_PROGRAMS.md](TARGET_PROGRAMS.md) | the two target programs worked through, with a recommendation |
 | [SCREEN_DESIGN.md](SCREEN_DESIGN.md) | the βLys132 covalent fragment screen, assay cascade and decision gates |
+| [PROBE_CAMPAIGN.md](PROBE_CAMPAIGN.md) | the acceptor-side chemical probe: what it is for, and why it de-risks Program A |
 | `predict_patch_from_structure.py` | finds the lateral contact in 2HBS and ranks interface residues by buried area |
 | `analyze_target_sites.py` | compares both candidate sites across matched T/R, HbS/HbA structures |
+| `analyze_anchor.py` | characterises the covalent anchors on both faces of the contact |
 | `shared/structure.py` | stdlib-only PDB / assembly / SASA / pocket-probing toolkit |
 | `predict_nearby_aminos.py` | masked-LM prediction of residues flanking β6 (bugs fixed; see review §3.2–3.3) |
 | `predict_allosteric_patch.py` | **superseded** — the score has no physical meaning (review §3.1) |

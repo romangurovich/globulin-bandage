@@ -280,11 +280,22 @@ de-risked biologically, this is it.
 | 9.3 Å | Lys95 | Lys ε-amine |
 | 11.4 Å | Cys93 | Cys thiol |
 
-Lys66 and Lys95 are both genuine interface residues (20 and 27 Å² buried) *and* addressable amines —
-a better combination than anything on the donor side. **βCys93** deserves a note: it is hemoglobin's
-reactive thiol, and it is **state-dependent in the right direction** — SASA 10–11 Å² in T, 2 Å² in R
-(both HbS and HbA). A thiol-directed warhead would be ~5× T-selective. But at 11.4 Å from the site
-and only ~11 Å² exposed, it is a stretch; file it as speculative.
+Lys66 and Lys95 are both genuine interface residues (16 and 27 Å² buried) *and* addressable amines —
+a better combination than anything on the donor side.
+
+> **Retraction.** An earlier revision of this section claimed βCys93 is "state-dependent in the right
+> direction" and would give a ~5× T-selective thiol warhead. **Withdraw that.** Two problems. First,
+> the number was whole-residue SASA; on the SG atom alone it is 5.8–7.7 Å² (T) versus **0.0 Å²** (R).
+> Second and more important, static crystallographic accessibility is not reactivity, and the
+> experimental literature runs the other way — βCys93 is *more* reactive in oxy/R hemoglobin, which
+> is why S-nitrosylation forms on oxygenation. Inferring warhead selectivity from a SASA ratio was
+> unsound.
+>
+> βCys93 is disqualified here for an independent and stronger reason: **modifying it perturbs
+> allostery.** N-ethylmaleimide at βCys93 raises O₂ affinity, lowers cooperativity and reduces the
+> Bohr effect. It is hemoglobin's most convenient conjugation handle and the worst possible one for
+> this target, because it breaks the very property any acceptor-side ligand has to preserve. See
+> [PROBE_CAMPAIGN.md](PROBE_CAMPAIGN.md) §4.
 
 ### Safety — the problem
 
@@ -380,6 +391,10 @@ the differentiated position, and it is worth paying the ligandability risk for.
 
 Use Program B for what its genetics makes it good at: a chemical probe to test whether occupying the
 acceptor face reproduces β^T87Q, which also validates the assay cascade that Program A will need.
+That campaign is designed in **[PROBE_CAMPAIGN.md](PROBE_CAMPAIGN.md)** — and the case for running it
+is stronger than it looks here, because two of its four possible outcomes bear directly on Program A,
+and it is the only place the occupancy→phenotype transfer function can be calibrated against genetic
+ground truth.
 
 ## The uncomfortable conclusion
 

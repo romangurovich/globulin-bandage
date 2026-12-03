@@ -247,7 +247,12 @@ def state_dependence(loaded):
         print(f"   {label:<32}{by_res.get(6, 0):>11.1f}{by_res.get(85, 0):>8.1f}"
               f"{by_res.get(88, 0):>8.1f}{by_res.get(70, 0):>8.1f}"
               f"{by_res.get(93, 0):>8.1f}")
-    print("\n   (Cys93 is the state-dependent thiol: more exposed in T than R.)")
+    print("\n   Note on Cys93: these are whole-residue values. On the SG atom alone it is")
+    print("   5.8-7.7 A^2 (T) vs 0.0 A^2 (R). Do NOT read warhead selectivity off this --")
+    print("   static accessibility is not reactivity, and experimentally beta Cys93 is MORE")
+    print("   reactive in oxy/R Hb (hence S-nitrosylation on oxygenation). It is also")
+    print("   disqualified as an anchor: NEM at beta Cys93 raises O2 affinity and lowers")
+    print("   cooperativity. See PROBE_CAMPAIGN.md section 4.")
 
 
 def main():

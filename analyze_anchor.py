@@ -1,6 +1,9 @@
-"""Characterise the candidate covalent anchors on the beta6 donor face.
+"""Characterise the candidate covalent anchors on both faces of the HbS lateral contact.
 
-Backs the design in SCREEN_DESIGN.md. Answers four questions:
+Sections 1-5 cover the beta6 DONOR face and back SCREEN_DESIGN.md (Program A).
+Section 6 covers the ACCEPTOR depression and backs PROBE_CAMPAIGN.md (Program B).
+
+For the donor face, four questions:
 
   1. Is beta Lys132 equally exposed in T and R?  (decides whether the primary screen
      needs anaerobic handling -- it does not)
@@ -226,6 +229,110 @@ def q5_readout():
         print(f"      beta{a}-{b}: {p}")
 
 
+SIDE_CHAIN = ("CB", "CG", "CG1", "CG2", "CD", "CD1", "CD2", "CE", "CE1", "CE2", "CZ",
+              "OG", "OG1", "OH", "OE1", "OE2", "OD1", "OD2", "NZ", "NE2", "ND1", "SG")
+
+# Buried surface area at the lateral contact, from predict_patch_from_structure.py
+# (artifacts/interface_patch.tsv). Zero means "not an interface residue".
+BURIED_AT_CONTACT = {95: 26.7, 66: 15.7, 87: 65.1, 84: 29.8, 82: 0.0,
+                     144: 0.0, 65: 0.0, 93: 0.0}
+
+ACCEPTOR_HANDLES = [("Lys95 NZ", 95, "NZ"), ("Lys66 NZ", 66, "NZ"),
+                    ("Thr87 OG1", 87, "OG1"), ("Thr84 OG1", 84, "OG1"),
+                    ("Lys82 NZ", 82, "NZ"), ("Lys144 NZ", 144, "NZ"),
+                    ("Lys65 NZ", 65, "NZ"), ("Cys93 SG", 93, "SG")]
+
+VERDICT = {
+    95: "PRIMARY -- most buried amine, furthest viable from heme",
+    66: "backup -- reactive (no carboxylate) but 8.5 A from heme Fe",
+    87: "ideal site (validated by beta-T87Q) but a poor nucleophile",
+    84: "poor nucleophile, low exposure",
+    82: "REJECTED -- it IS the 2,3-BPG site",
+    144: "REJECTED -- T-state salt-bridge network",
+    65: "not an interface residue",
+    93: "REJECTED -- NEM here perturbs O2 affinity (see below)",
+}
+
+
+def q6_acceptor_anchors(loaded):
+    """Candidate anchors for the Program B chemical probe."""
+    import math
+
+    print("\n" + "=" * 92)
+    print("6. ACCEPTOR-SIDE probe anchors (Program B) -- PROBE_CAMPAIGN.md section 4")
+    print("=" * 92)
+    atoms, ctypes = loaded[STRUCTURES[0][0]]
+    ch = "B"
+
+    face = sel(atoms, chain=ch, resseq=(70, 85, 88), name=SIDE_CHAIN, het=False)
+    fe = sel(atoms, chain=ch, name="FE", het=True)
+    his92 = sel(atoms, chain=ch, resseq=92, name=SIDE_CHAIN, het=False)
+    bpg = []
+    for c, t in ctypes.items():
+        if t != "beta":
+            continue
+        bpg += sel(atoms, chain=c, resseq=1, name="N", het=False)
+        bpg += sel(atoms, chain=c, resseq=82, name="NZ", het=False)
+        bpg += sel(atoms, chain=c, resseq=143, name=("ND1", "NE2"), het=False)
+    if not (face and fe and his92 and bpg):
+        print("   reference atoms missing; skipping")
+        return
+    bpg_centre = (sum(a.x for a in bpg) / len(bpg), sum(a.y for a in bpg) / len(bpg),
+                  sum(a.z for a in bpg) / len(bpg))
+
+    print(f"   {'handle':<11}{'SASA':>7}{'>face':>7}{'>HemFe':>8}{'>His92':>8}{'>BPG':>7}"
+          f"{'buried':>8}  {'carboxylate':<16}verdict")
+    for name, rs, an in ACCEPTOR_HANDLES:
+        hit = sel(atoms, chain=ch, resseq=rs, name=an, het=False)
+        if not hit:
+            print(f"   {name:<11} not modelled")
+            continue
+        h = hit[0]
+        p = (h.x, h.y, h.z)
+        v = next(iter(sasa([h], atoms).values()))
+        acids = sorted((dist(p, a), f"{a.resname}{a.resseq}") for a in atoms
+                       if (a.resname, a.name) in CARBOXYLATE and dist(p, a) <= 6.0)
+        carb = f"{acids[0][1]} {acids[0][0]:.1f}A" if acids else "none"
+        print(f"   {name:<11}{v:>7.1f}{min(dist(p, a) for a in face):>7.1f}"
+              f"{dist(p, fe[0]):>8.1f}{min(dist(p, a) for a in his92):>8.1f}"
+              f"{math.dist(p, bpg_centre):>7.1f}{BURIED_AT_CONTACT.get(rs, 0.0):>8.1f}"
+              f"  {carb:<16}{VERDICT.get(rs, '')}")
+
+    # why Cys93 is rejected, and the retraction
+    print("\n   beta Cys93, in detail -- the convenient handle that would ruin the experiment:")
+    print(f"   {'structure':<20}{'chain':<7}{'SG SASA':>9}{'His146-Asp94':>14}")
+    for label, _, _ in STRUCTURES:
+        at, ct = loaded[label]
+        for c in sorted(k for k, t in ct.items() if t == "beta"):
+            sg = sel(at, chain=c, resseq=93, name="SG", het=False)
+            h146 = sel(at, chain=c, resseq=146, name=("ND1", "NE2"), het=False)
+            d94 = sel(at, chain=c, resseq=94, name=("OD1", "OD2"), het=False)
+            if not sg:
+                continue
+            v = next(iter(sasa(sg, at).values()))
+            sb = (f"{min(dist((x.x, x.y, x.z), y) for x in h146 for y in d94):.2f} A"
+                  if (h146 and d94) else "--")
+            print(f"   {label:<20}{c:<7}{v:>9.1f}{sb:>14}")
+    print("\n   The T-state His146-Asp94 salt bridge is formed (2.6-3.5 A) and broken in R")
+    print("   (>10 A), as expected. But do NOT read warhead selectivity off the SASA column:")
+    print("   static accessibility is not reactivity, and experimentally beta Cys93 is MORE")
+    print("   reactive in oxy/R Hb (hence S-nitrosylation on oxygenation). An earlier")
+    print("   revision of TARGET_PROGRAMS.md claimed a ~5x T-selective thiol from these")
+    print("   numbers; that is retracted.")
+    print("\n   Cys93 is rejected for a stronger, independent reason: NEM at beta Cys93 raises")
+    print("   O2 affinity, lowers cooperativity and reduces the Bohr effect. It is 7.1 A from")
+    print("   His92, the proximal heme ligand. Using it would manufacture the exact artefact")
+    print("   the probe exists to measure.")
+
+    print("\n   Counter-selection epitope (display selection in PROBE_CAMPAIGN.md section 5)")
+    print("   needs the validated positions solvent-exposed enough to select against:")
+    for rs in (87, 73):
+        s = sel(atoms, chain=ch, resseq=rs, het=False)
+        if s:
+            print(f"      beta{s[0].resname}{rs}: SASA "
+                  f"{next(iter(sasa(s, atoms).values())):.1f} A^2")
+
+
 def main():
     loaded = {}
     for label, pdb_id, tetramer in STRUCTURES:
@@ -237,9 +344,11 @@ def main():
     q3_competing_amines(loaded)
     q4_glycation_rule(loaded)
     q5_readout()
+    q6_acceptor_anchors(loaded)
 
     print("\n" + "=" * 92)
-    print("See SCREEN_DESIGN.md for the screen these numbers imply.")
+    print("Donor face (Program A)    -> SCREEN_DESIGN.md")
+    print("Acceptor face (Program B) -> PROBE_CAMPAIGN.md")
     print("=" * 92)
 
 
