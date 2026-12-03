@@ -400,6 +400,14 @@ This does not make Program A wrong. It does mean the project should state the st
 burden up front as its central liability, and that if the covalent fragment screen on βLys132 comes
 back empty, the correct next move is not a bigger molecule — it is a different mechanism.
 
+**Partial update.** The "stoichiometric, ~1 g/day" framing above holds for a *reversible* binder. An
+*irreversible* adduct accumulates over the red cell's lifetime, so you need only supply the turnover
+loss rate, which cuts the dose by ~7–8× in sickle cell disease (and ~250× at healthy red-cell
+survival — but the disease shortens red-cell life to 10–20 days, which is most of the advantage
+gone). HbA1c is both the existence proof and the cautionary tale. See
+[SCREEN_DESIGN.md](SCREEN_DESIGN.md) §1 for the arithmetic and the safety trade-offs, which are
+serious. It softens this conclusion; it does not overturn it.
+
 ## Caveats
 
 - The lateral contact geometry comes from crystal packing in 2HBS. It reproduces the literature
