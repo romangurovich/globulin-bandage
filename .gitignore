@@ -1,2 +1,4 @@
 __pycache__
 artifacts/scored_sequences.pkl
+artifacts/*.pdb
+artifacts/interface_patch.png
