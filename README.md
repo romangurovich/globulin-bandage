@@ -89,6 +89,7 @@ what one scaffold can span, covalent handles, oxygen-affinity risk, and a recomm
 | `predict_patch_from_structure.py` | finds the lateral contact in 2HBS and ranks interface residues by buried area |
 | `analyze_target_sites.py` | compares both candidate sites across matched T/R, HbS/HbA structures |
 | `analyze_anchor.py` | characterises the covalent anchors on both faces of the contact |
+| `predict_pharmacophore.py` | turns the donor face into a geometric spec: feature distances and the footprint a ligand must cover |
 | `shared/structure.py` | stdlib-only PDB / assembly / SASA / pocket-probing toolkit |
 | `predict_nearby_aminos.py` | masked-LM prediction of residues flanking β6 (bugs fixed; see review §3.2–3.3) |
 | `predict_allosteric_patch.py` | **superseded** — the score has no physical meaning (review §3.1) |

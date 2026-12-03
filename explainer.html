@@ -19,6 +19,8 @@
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out:     cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:  cubic-bezier(0.77, 0, 0.175, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -303,6 +305,74 @@ input[type="range"]:focus-visible { outline: 2px solid var(--donor); outline-off
 .note p:last-child { margin-bottom: 0; }
 .note h3 { margin-top: 0; }
 
+/* figure controls --------------------------------------------------------- */
+.figbar {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+.figbtn {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.8rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease,
+              background-color 160ms ease;
+}
+.figbtn:active { transform: scale(0.97); }
+.figbtn:focus-visible { outline: 2px solid var(--donor); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .figbtn:hover { border-color: var(--muted); background-color: var(--surface); }
+}
+.figbar .hint { font-size: 0.82rem; color: var(--muted); }
+
+/* Figure 1: the two molecules close on each other, then the bond snaps in.
+   ease-in-out because this is movement across the screen, not an entrance. */
+#hs-don, #hs-acc {
+  transition: transform var(--hs-dur, 620ms) var(--ease-in-out);
+}
+#hs-bond {
+  transition: opacity 240ms var(--ease-out);
+  transition-delay: var(--hs-delay, 380ms);
+}
+#hs-svg.apart #hs-don { transform: translateX(-46px); }
+#hs-svg.apart #hs-acc { transform: translateX(46px); }
+#hs-svg.apart #hs-bond { opacity: 0; }
+
+/* Figure 7: swapping between the molecule and the residues under it. Blur
+   bridges the two states so the eye reads one object changing, not two
+   objects trading places. */
+#shape-shape, #shape-anchors {
+  transition: opacity 260ms var(--ease-out), filter 260ms var(--ease-out),
+              transform 260ms var(--ease-out);
+  transform-origin: 340px 190px;
+  pointer-events: none;
+}
+#shape-anchors { opacity: 0; filter: blur(3px); transform: scale(0.98); }
+#shape-svg.show-anchors #shape-shape { opacity: 0; filter: blur(3px); transform: scale(0.98); }
+#shape-svg.show-anchors #shape-anchors { opacity: 1; filter: blur(0); transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #hs-don, #hs-acc { transition: none; }
+  #hs-svg.apart #hs-don, #hs-svg.apart #hs-acc { transform: none; }
+  #shape-shape, #shape-anchors,
+  #shape-svg.show-anchors #shape-shape, #shape-svg.show-anchors #shape-anchors {
+    transition: opacity 200ms ease;
+    filter: none;
+    transform: none;
+  }
+  .figbtn, .grid i { transition: none; }
+}
+
 footer {
   margin-top: 4rem;
   padding-top: 1.5rem;
@@ -342,7 +412,7 @@ driven by the trip through the tissues rather than the trip through the lungs.</
   <span class="fignum">Figure 1</span>
   <span class="figtitle">One contact, repeated millions of times</span>
   <div class="plot">
-    <svg viewBox="0 0 760 310" role="img" aria-label="Schematic of the hemoglobin fiber and a magnified view of one donor-acceptor contact, where valine 6 plugs into a dent formed by alanine 70, phenylalanine 85 and leucine 88.">
+    <svg id="hs-svg" viewBox="0 0 760 310" role="img" aria-label="Schematic of the hemoglobin fiber and a magnified view of one donor-acceptor contact, where valine 6 plugs into a dent formed by alanine 70, phenylalanine 85 and leucine 88.">
       <!-- panel A: the fiber -->
       <text class="s-tiny" x="20" y="24">THE FIBER</text>
       <g fill="var(--acceptor)" opacity="0.5">
@@ -369,26 +439,34 @@ driven by the trip through the tissues rather than the trip through the lungs.</
 
       <!-- panel B: the magnified contact -->
       <text class="s-tiny" x="276" y="24">ONE CONTACT, MAGNIFIED</text>
-      <!-- acceptor molecule, then its dent, then the donor over it -->
-      <circle cx="620" cy="168" r="60" fill="var(--acceptor)" opacity="0.5"/>
-      <circle cx="562" cy="168" r="22" fill="var(--surface)"/>
-      <circle cx="390" cy="168" r="60" fill="var(--donor)" opacity="0.5"/>
-      <rect x="442" y="153" width="112" height="30" rx="13" fill="var(--donor)" opacity="0.5"/>
-      <!-- the hydrogen bond -->
-      <circle cx="434" cy="128" r="4" fill="var(--ink)"/>
-      <circle cx="572" cy="136" r="4" fill="var(--ink)"/>
-      <line x1="438" y1="128" x2="568" y2="136" stroke="var(--ink)" stroke-width="1.5"
-            stroke-dasharray="3 3"/>
-      <text class="s-val" x="503" y="118" text-anchor="middle">3.11 Å</text>
-      <text class="s-lab" x="428" y="114" text-anchor="end">Thr4</text>
-      <text class="s-lab" x="580" y="128">Asp73</text>
-      <!-- labels -->
-      <text class="s-key" x="498" y="212" text-anchor="middle">Val6</text>
+      <!-- acceptor molecule with its dent, then the donor and its knob over it -->
+      <g id="hs-acc">
+        <circle cx="620" cy="168" r="60" fill="var(--acceptor)" opacity="0.5"/>
+        <circle cx="562" cy="168" r="22" fill="var(--surface)"/>
+        <circle cx="572" cy="136" r="4" fill="var(--ink)"/>
+        <text class="s-lab" x="580" y="128">Asp73</text>
+      </g>
+      <g id="hs-don">
+        <circle cx="390" cy="168" r="60" fill="var(--donor)" opacity="0.5"/>
+        <rect x="442" y="153" width="112" height="30" rx="13" fill="var(--donor)" opacity="0.5"/>
+        <circle cx="434" cy="128" r="4" fill="var(--ink)"/>
+        <text class="s-lab" x="428" y="114" text-anchor="end">Thr4</text>
+        <text class="s-key" x="498" y="212" text-anchor="middle">Val6</text>
+      </g>
+      <g id="hs-bond">
+        <line x1="438" y1="128" x2="568" y2="136" stroke="var(--ink)" stroke-width="1.5"
+              stroke-dasharray="3 3"/>
+        <text class="s-val" x="503" y="118" text-anchor="middle">3.11 Å</text>
+      </g>
       <text class="s-lab" x="390" y="252" text-anchor="middle">donor</text>
       <text class="s-lab" x="620" y="252" text-anchor="middle">acceptor</text>
       <text class="s-lab" x="620" y="276" text-anchor="middle">Ala70 · Phe85 · Leu88</text>
       <text class="s-val" x="390" y="276" text-anchor="middle">3.1–4.2 Å contacts</text>
     </svg>
+  </div>
+  <div class="figbar">
+    <button class="figbtn" type="button" id="hs-replay">Watch it close</button>
+    <span class="hint">The grip only forms once hemoglobin has released its oxygen.</span>
   </div>
   <div class="meas">
     <div><span>Val6 to Asp73</span><span>3.10 Å</span></div>
@@ -771,6 +849,120 @@ medicine acts on normal blood chemistry and gets its safety margin from careful 
 aimed at the valine bump would be reading the mutation directly, so it would be the first one with
 a built-in reason to leave healthy hemoglobin alone.</p>
 
+<h2>So what would the molecule look like?</h2>
+
+<p>The structure constrains the answer more than you might expect. Measure how far apart the five
+residues a drug has to touch actually are, and they turn out to sit almost exactly on a circle.</p>
+
+<figure>
+  <span class="fignum">Figure 7</span>
+  <span class="figtitle">The predicted shape of the patch</span>
+  <div class="plot">
+    <svg id="shape-svg" viewBox="0 0 760 400" role="img" aria-label="The predicted ligand shape: a disc about 10.4 angstroms across covering the five donor-face residues, centred near valine 6, with a short arm reaching a covalent anchor on lysine 132.">
+      <g id="shape-shape">
+        <line x1="470" y1="205" x2="535" y2="208" stroke="var(--donor)" stroke-width="24"
+              stroke-linecap="round" opacity="0.45"/>
+        <circle cx="340.3" cy="187.7" r="135.3" fill="var(--donor)" fill-opacity="0.16"
+                stroke="var(--donor)" stroke-width="2"/>
+        <path d="M535,208 L527.5,221 L512.5,221 L505,208 L512.5,195 L527.5,195 Z"
+              fill="var(--donor)"/>
+        <line x1="535" y1="208" x2="548" y2="211" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="553.2" cy="212.2" r="6" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="323.8" cy="212.2" r="24" fill="var(--donor)"/>
+        <circle cx="412.8" cy="252.8" r="13" fill="none" stroke="var(--donor)" stroke-width="2"/>
+        <circle cx="240.2" cy="170.8" r="13" fill="none" stroke="var(--donor)" stroke-width="2"/>
+        <g class="s-key" text-anchor="middle">
+          <text x="323.8" y="217" fill="var(--paper)">1</text>
+          <text x="412.8" y="257" fill="var(--donor)">2</text>
+          <text x="240.2" y="175" fill="var(--donor)">3</text>
+          <text x="520" y="213" fill="var(--paper)">4</text>
+        </g>
+        <g stroke="var(--muted)" stroke-width="1">
+          <line x1="205" y1="342" x2="475.6" y2="342"/>
+          <line x1="205" y1="338" x2="205" y2="346"/>
+          <line x1="475.6" y1="338" x2="475.6" y2="346"/>
+          <line x1="205" y1="372" x2="570" y2="372"/>
+          <line x1="205" y1="368" x2="205" y2="376"/>
+          <line x1="570" y1="368" x2="570" y2="376"/>
+        </g>
+        <text class="s-val" x="340" y="334" text-anchor="middle">10.4 Å across</text>
+        <text class="s-val" x="387" y="390" text-anchor="middle">≈ 14 Å long axis</text>
+      </g>
+
+      <g id="shape-anchors">
+        <circle cx="340.3" cy="187.7" r="135.3" fill="none" stroke="var(--muted)"
+                stroke-width="1" stroke-dasharray="5 4"/>
+        <g stroke="var(--muted)" stroke-width="1">
+          <line x1="323.8" y1="212.2" x2="441.0" y2="278.1"/>
+          <line x1="323.8" y1="212.2" x2="295.3" y2="307.3"/>
+          <line x1="323.8" y1="212.2" x2="206.8" y2="165.2"/>
+          <line x1="323.8" y1="212.2" x2="330.7" y2="52.7"/>
+          <line x1="323.8" y1="212.2" x2="553.2" y2="212.2"/>
+        </g>
+        <line x1="481.5" y1="185.3" x2="553.2" y2="212.2" stroke="var(--muted)"
+              stroke-width="1" stroke-dasharray="3 3"/>
+        <g fill="var(--donor)">
+          <circle cx="323.8" cy="212.2" r="6"/><circle cx="441.0" cy="278.1" r="5"/>
+          <circle cx="295.3" cy="307.3" r="5"/><circle cx="206.8" cy="165.2" r="5"/>
+          <circle cx="330.7" cy="52.7" r="5"/>
+        </g>
+        <circle cx="553.2" cy="212.2" r="6" fill="var(--acceptor)"/>
+        <circle cx="481.5" cy="185.3" r="4" fill="var(--muted)"/>
+        <g class="s-lab">
+          <text x="316" y="205" text-anchor="end">Val6</text>
+          <text x="449" y="282">Thr4</text>
+          <text x="295.3" y="326" text-anchor="middle">Pro5</text>
+          <text x="198" y="162" text-anchor="end">Ser9</text>
+          <text x="330.7" y="41" text-anchor="middle">Ala10</text>
+          <text x="562" y="208" fill="var(--acceptor)">Lys132</text>
+          <text x="562" y="224" fill="var(--muted)">warhead target</text>
+          <text x="489" y="180">Glu7</text>
+        </g>
+        <g class="s-val">
+          <text x="391" y="241">5.7 Å</text>
+          <text x="301" y="262" text-anchor="end">5.5 Å</text>
+          <text x="265" y="181" text-anchor="middle">6.4 Å</text>
+          <text x="335" y="130">6.8 Å</text>
+          <text x="438" y="205" text-anchor="middle">9.7 Å</text>
+        </g>
+      </g>
+
+      <g stroke="var(--muted)" stroke-width="2">
+        <line x1="600" y1="46" x2="730" y2="46"/>
+        <line x1="600" y1="42" x2="600" y2="50"/>
+        <line x1="730" y1="42" x2="730" y2="50"/>
+      </g>
+      <text class="s-val" x="665" y="36" text-anchor="middle">5 Å</text>
+    </svg>
+  </div>
+  <div class="figbar">
+    <button class="figbtn" type="button" id="shape-toggle" aria-pressed="false">Show the anchors</button>
+    <span class="hint">The residues underneath, and how far apart they are.</span>
+  </div>
+  <div class="meas">
+    <div><span>1 &nbsp;Greasy centre, over Val6</span><span>the mutation itself</span></div>
+    <div><span>2 &nbsp;Hydrogen-bond acceptor, toward Thr4</span><span>steals Thr4's bond to Asp73</span></div>
+    <div><span>3 &nbsp;Polar group, over the Ser9 shelf</span><span>donor or acceptor</span></div>
+    <div><span>4 &nbsp;Mildly reactive warhead, on Lys132</span><span>sticks semi-permanently</span></div>
+    <div><span>Footprint it has to cover</span><span>10.4 Å disc</span></div>
+    <div><span>Weight this implies</span><span>380–450 daltons</span></div>
+  </div>
+  <figcaption>Those five residues sit within about <span class="mono">5.2 Å</span> of a common
+  centre, so the surface a drug must cover is a disc roughly <span class="mono">10.4 Å</span>
+  wide, centred close to the mutation. A benzene ring is about <span class="mono">5 Å</span>
+  across and a 350-dalton drug spans nine to twelve. <b>The patch that needs covering is almost
+  exactly the size of an ordinary small-molecule drug.</b> Add the short arm out to lysine 132 and
+  the whole thing is a disc with a stub, around 14 Å end to end, which lands at
+  <span class="mono">380–450</span> daltons. That is the top of the weight budget from Figure 4,
+  so the dose would sit near a gram a day, right where voxelotor was.</figcaption>
+</figure>
+
+<p>This is a specification rather than a compound. Many different molecules could satisfy it, and
+finding which ones actually do is what the screening would be for. But it is a useful thing to
+have in advance, because it says what to look for and, just as usefully, what to throw away: any
+candidate much heavier than this cannot be dosed, and any candidate that cannot reach from the
+greasy centre out to lysine 132 has nothing to hold onto.</p>
+
 <div class="note">
   <h3>The dent is still worth a visit, as an experiment rather than a drug</h3>
   <p>Everything that makes the acceptor face a bad drug target is irrelevant to a research tool.
@@ -876,5 +1068,45 @@ factor of seventeen. Both are corrected here.</p>
 
   slider.addEventListener('input', update);
   update();
+})();
+
+/* Figure 1: pull the two molecules apart with no transition, then let them close.
+   The jump is instant because it is not the interesting part; the closing is. */
+(function () {
+  var svg = document.getElementById('hs-svg');
+  var btn = document.getElementById('hs-replay');
+  if (!svg || !btn) return;
+
+  var running = false;
+
+  btn.addEventListener('click', function () {
+    if (running) return;
+    running = true;
+
+    svg.style.setProperty('--hs-dur', '0ms');
+    svg.style.setProperty('--hs-delay', '0ms');
+    svg.classList.add('apart');
+    svg.getBoundingClientRect();              // flush the jump
+
+    requestAnimationFrame(function () {
+      svg.style.removeProperty('--hs-dur');
+      svg.style.removeProperty('--hs-delay');
+      svg.classList.remove('apart');
+      window.setTimeout(function () { running = false; }, 700);
+    });
+  });
+})();
+
+/* Figure 7: swap the molecule for the residues under it. */
+(function () {
+  var svg = document.getElementById('shape-svg');
+  var btn = document.getElementById('shape-toggle');
+  if (!svg || !btn) return;
+
+  btn.addEventListener('click', function () {
+    var showing = svg.classList.toggle('show-anchors');
+    btn.textContent = showing ? 'Show the molecule' : 'Show the anchors';
+    btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+  });
 })();
 </script>
