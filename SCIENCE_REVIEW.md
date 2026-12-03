@@ -375,7 +375,7 @@ disproportionate kinetic protection:
 | --- | --- |
 | 10% | ~23× |
 | 20% | ~800× |
-| 30% | ~2600× |
+| 30% | ~44,000× |
 
 With the empirical anchor that **~20-30% HbF per cell is clinically protective**, the target is
 clear: **~20% occupancy, not 100%**. That is achievable, it's roughly what voxelotor's dose bought,

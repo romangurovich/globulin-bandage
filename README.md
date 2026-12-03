@@ -81,6 +81,7 @@ what one scaffold can span, covalent handles, oxygen-affinity risk, and a recomm
 
 | file | what it is |
 | --- | --- |
+| [explainer.html](explainer.html) | illustrated explainer of the whole argument, written for a non-specialist |
 | [SCIENCE_REVIEW.md](SCIENCE_REVIEW.md) | critical review of this repo's claims, checked against PDB 2HBS |
 | [TARGET_PROGRAMS.md](TARGET_PROGRAMS.md) | the two target programs worked through, with a recommendation |
 | [SCREEN_DESIGN.md](SCREEN_DESIGN.md) | the βLys132 covalent fragment screen, assay cascade and decision gates |

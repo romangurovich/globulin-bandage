@@ -1,0 +1,880 @@
+<title>The Sickle Handshake</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+/* Layout: one scrolling column of numbered figure panels, as in a paper, with
+   measurements set in mono. Palette taken from hemoglobin itself: deoxygenated
+   blood for the ground, oxygenated scarlet for the donor side, slate for the
+   acceptor side, iron-rust for the heme. */
+:root {
+  --paper:      #fbf8f9;
+  --surface:    #f3eef0;
+  --ink:        #1d1419;
+  --muted:      #6d5f66;
+  --rule:       #e0d6da;
+  --donor:      #c22f45;
+  --acceptor:   #2f6184;
+  --heme:       #9a5a1c;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:    #151014;
+    --surface:  #1f1821;
+    --ink:      #ede5e9;
+    --muted:    #a4939c;
+    --rule:     #342a33;
+    --donor:    #f0788a;
+    --acceptor: #74b1d6;
+    --heme:     #d79a53;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:    #151014;
+  --surface:  #1f1821;
+  --ink:      #ede5e9;
+  --muted:    #a4939c;
+  --rule:     #342a33;
+  --donor:    #f0788a;
+  --acceptor: #74b1d6;
+  --heme:     #d79a53;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 5rem;
+}
+
+/* hero -------------------------------------------------------------------- */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin: 0 0 1.1rem;
+  text-wrap: balance;
+}
+h1 em { font-style: italic; color: var(--donor); }
+.standfirst {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 3.4vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+  max-width: 34rem;
+}
+
+/* text -------------------------------------------------------------------- */
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.55rem, 5vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 3.5rem 0 1rem;
+  text-wrap: balance;
+}
+h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 2rem 0 0.5rem;
+}
+p { margin: 0 0 1.1rem; max-width: 36rem; }
+a { color: var(--donor); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+strong { font-weight: 600; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lede { font-size: 1.08rem; }
+
+/* figures ----------------------------------------------------------------- */
+figure {
+  margin: 2.25rem 0 2.5rem;
+  padding: 0;
+}
+.fignum {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.figtitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin-bottom: 1rem;
+  display: block;
+  max-width: 34rem;
+}
+.plot {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--surface);
+  overflow-x: auto;
+  padding: 0.5rem;
+}
+.plot svg { display: block; width: 100%; height: auto; min-width: 340px; }
+figcaption {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 0.85rem;
+  max-width: 36rem;
+}
+figcaption b { color: var(--ink); font-weight: 600; }
+
+/* svg type */
+.s-lab { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.s-val { font-family: var(--font-mono); font-size: 11.5px; fill: var(--muted); }
+.s-key { font-family: var(--font-body); font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.s-tiny { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); letter-spacing: 0.08em; }
+
+/* measurement list -------------------------------------------------------- */
+.meas {
+  margin: 1.1rem 0 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.meas div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.meas span:first-child { color: var(--muted); min-width: 0; }
+.meas span:last-child { white-space: nowrap; }
+
+/* interactive ------------------------------------------------------------- */
+.control {
+  border: 1px solid var(--rule);
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  background: var(--surface);
+  padding: 1.1rem;
+}
+.control label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+input[type="range"] { width: 100%; accent-color: var(--donor); margin: 0 0 1rem; }
+input[type="range"]:focus-visible { outline: 2px solid var(--donor); outline-offset: 4px; }
+.readout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 30rem) { .readout { grid-template-columns: 1fr; gap: 0.75rem; } }
+.readout div { min-width: 0; }
+.readout dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+.readout dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.22rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.verdict-line {
+  margin: 1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9rem;
+  color: var(--ink);
+  max-width: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  margin: 0 0 1rem;
+  max-width: 320px;
+}
+.grid i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rule);
+  transition: background 120ms ease;
+}
+.grid i.on { background: var(--donor); }
+@media (prefers-reduced-motion: reduce) { .grid i { transition: none; } }
+
+/* cards ------------------------------------------------------------------- */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+@media (max-width: 36rem) { .cards { grid-template-columns: 1fr; } }
+.card {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.15rem;
+  min-width: 0;
+}
+.card.donor { border-top: 3px solid var(--donor); }
+.card.acceptor { border-top: 3px solid var(--acceptor); }
+.card h4 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 400;
+  margin: 0 0 0.15rem;
+}
+.card .sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 0.9rem; }
+.card dl { margin: 0; font-size: 0.86rem; }
+.card dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: 0.75rem;
+}
+.card dd { margin: 0.1rem 0 0; }
+.card dd.good { color: var(--acceptor); font-weight: 500; }
+.card dd.bad { color: var(--donor); font-weight: 500; }
+
+.pull {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  line-height: 1.35;
+  margin: 2.5rem 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--donor);
+  max-width: 32rem;
+  text-wrap: balance;
+}
+
+.note {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.1rem 1.2rem;
+  margin: 2rem 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.note p { max-width: none; margin-bottom: 0.8rem; }
+.note p:last-child { margin-bottom: 0; }
+.note h3 { margin-top: 0; }
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+footer p { max-width: 36rem; }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Sickle cell disease · structural analysis</p>
+  <h1>The sickle <em>handshake</em></h1>
+  <p class="standfirst">One amino acid out of 146 makes hemoglobin molecules stick to each other.
+  Here is what that grip actually looks like when you measure it, and what it would take
+  to pry it apart.</p>
+</header>
+
+<p class="lede">Every red blood cell carries about 250 million copies of hemoglobin, the protein
+that picks up oxygen in your lungs and drops it off in your tissues. In sickle cell disease a
+single letter of the genetic code is changed, and the sixth building block of hemoglobin's
+β chain becomes valine instead of glutamate.</p>
+
+<p>Glutamate is charged and water-loving. Valine is greasy. That swap puts a small greasy bump on
+the outside of a protein that is otherwise built to stay dissolved. Greasy things in water seek
+each other out, and the bump happens to fit a shallow greasy dent on the next hemoglobin molecule
+along. One molecule's bump plugs into the next one's dent, over and over, and the cell's
+hemoglobin assembles into stiff fibers that deform it into a crescent. Those cells jam in small
+blood vessels. That is the pain, the organ damage and the strokes.</p>
+
+<p>The fibers only form when hemoglobin has given up its oxygen, which is why the disease is
+driven by the trip through the tissues rather than the trip through the lungs.</p>
+
+<figure>
+  <span class="fignum">Figure 1</span>
+  <span class="figtitle">One contact, repeated millions of times</span>
+  <div class="plot">
+    <svg viewBox="0 0 760 310" role="img" aria-label="Schematic of the hemoglobin fiber and a magnified view of one donor-acceptor contact, where valine 6 plugs into a dent formed by alanine 70, phenylalanine 85 and leucine 88.">
+      <!-- panel A: the fiber -->
+      <text class="s-tiny" x="20" y="24">THE FIBER</text>
+      <g fill="var(--acceptor)" opacity="0.5">
+        <circle cx="112" cy="58" r="17"/>
+        <circle cx="146" cy="100" r="17"/>
+        <circle cx="112" cy="142" r="17"/>
+        <circle cx="146" cy="184" r="17"/>
+        <circle cx="112" cy="226" r="17"/>
+      </g>
+      <g stroke="var(--muted)" stroke-width="3" opacity="0.55">
+        <line x1="120" y1="72" x2="138" y2="86"/>
+        <line x1="138" y1="114" x2="120" y2="128"/>
+        <line x1="120" y1="156" x2="138" y2="170"/>
+        <line x1="138" y1="198" x2="120" y2="212"/>
+      </g>
+      <rect x="86" y="78" width="88" height="86" rx="4" fill="none"
+            stroke="var(--donor)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="M176 121 L232 143" stroke="var(--donor)" stroke-width="1.5" fill="none"/>
+      <path d="M232 143 l-9 -1.5 l4 -4.5 z" fill="var(--donor)"/>
+      <text class="s-lab" x="20" y="268">millions of copies,</text>
+      <text class="s-lab" x="20" y="284">each gripping the next</text>
+
+      <line x1="252" y1="20" x2="252" y2="290" stroke="var(--rule)" stroke-width="1"/>
+
+      <!-- panel B: the magnified contact -->
+      <text class="s-tiny" x="276" y="24">ONE CONTACT, MAGNIFIED</text>
+      <!-- acceptor molecule, then its dent, then the donor over it -->
+      <circle cx="620" cy="168" r="60" fill="var(--acceptor)" opacity="0.5"/>
+      <circle cx="562" cy="168" r="22" fill="var(--surface)"/>
+      <circle cx="390" cy="168" r="60" fill="var(--donor)" opacity="0.5"/>
+      <rect x="442" y="153" width="112" height="30" rx="13" fill="var(--donor)" opacity="0.5"/>
+      <!-- the hydrogen bond -->
+      <circle cx="434" cy="128" r="4" fill="var(--ink)"/>
+      <circle cx="572" cy="136" r="4" fill="var(--ink)"/>
+      <line x1="438" y1="128" x2="568" y2="136" stroke="var(--ink)" stroke-width="1.5"
+            stroke-dasharray="3 3"/>
+      <text class="s-val" x="503" y="118" text-anchor="middle">3.11 Å</text>
+      <text class="s-lab" x="428" y="114" text-anchor="end">Thr4</text>
+      <text class="s-lab" x="580" y="128">Asp73</text>
+      <!-- labels -->
+      <text class="s-key" x="498" y="212" text-anchor="middle">Val6</text>
+      <text class="s-lab" x="390" y="252" text-anchor="middle">donor</text>
+      <text class="s-lab" x="620" y="252" text-anchor="middle">acceptor</text>
+      <text class="s-lab" x="620" y="276" text-anchor="middle">Ala70 · Phe85 · Leu88</text>
+      <text class="s-val" x="390" y="276" text-anchor="middle">3.1–4.2 Å contacts</text>
+    </svg>
+  </div>
+  <div class="meas">
+    <div><span>Val6 to Asp73</span><span>3.10 Å</span></div>
+    <div><span>Val6 to Thr84</span><span>3.62 Å</span></div>
+    <div><span>Val6 to Ala70</span><span>3.83 Å</span></div>
+    <div><span>Val6 to Phe85</span><span>3.95 Å</span></div>
+    <div><span>Val6 to Leu88</span><span>4.18 Å</span></div>
+    <div><span>Thr4 to Asp73 (hydrogen bond)</span><span>3.11 Å</span></div>
+  </div>
+  <figcaption>The grip has two parts. Valine 6 pushes into a greasy dent made by three
+  residues on the neighbour, and the hydroxyl group of threonine 4 makes a hydrogen bond to
+  aspartate 73 across the join. Distances are measured from the crystal structure of
+  deoxygenated sickle hemoglobin, <span class="mono">PDB 2HBS</span>. For scale, a water
+  molecule is about <span class="mono">3 Å</span> across, so these atoms are touching.</figcaption>
+</figure>
+
+<h2>Who actually holds the grip together</h2>
+
+<p>You can measure each residue's contribution. When two molecules stick together, part of each
+one's surface stops being exposed to water. The amount of surface a residue loses is a good
+measure of how much of the glue it supplies.</p>
+
+<p>The whole contact buries about <span class="mono">991 Å²</span>, roughly
+<span class="mono">496 Å²</span> from each side. That is a small join for two proteins, which is
+exactly why the fibers are so sensitive to how much hemoglobin is around.</p>
+
+<figure>
+  <span class="fignum">Figure 2</span>
+  <span class="figtitle">Surface each residue loses when the grip closes</span>
+  <div class="plot">
+    <svg viewBox="0 0 760 468" role="img" aria-label="Horizontal bar chart of buried surface area per residue. Valine 6 is the largest at 95.3 square angstroms, followed by proline 5 at 74.3 and threonine 87 at 65.1. Phenylalanine 85 is the smallest shown at 4.8.">
+      <g class="s-val" text-anchor="middle" fill="var(--muted)">
+        <text x="126" y="34">0</text><text x="266" y="34">25</text>
+        <text x="406" y="34">50</text><text x="546" y="34">75</text>
+        <text x="686" y="34">100 Å²</text>
+      </g>
+      <g stroke="var(--rule)" stroke-width="1">
+        <line x1="126" y1="42" x2="126" y2="452"/><line x1="266" y1="42" x2="266" y2="452"/>
+        <line x1="406" y1="42" x2="406" y2="452"/><line x1="546" y1="42" x2="546" y2="452"/>
+        <line x1="686" y1="42" x2="686" y2="452"/>
+      </g>
+
+      <g class="s-lab" text-anchor="end">
+        <text x="118" y="64">Val 6</text><text x="118" y="85">Pro 5</text>
+        <text x="118" y="106">His 50 (α)</text><text x="118" y="127">Thr 87</text>
+        <text x="118" y="148">Ser 9</text><text x="118" y="169">Asp 79</text>
+        <text x="118" y="190">Asp 73</text><text x="118" y="211">heme</text>
+        <text x="118" y="232">Asn 80</text><text x="118" y="253">Ala 13</text>
+        <text x="118" y="274">Pro 125</text><text x="118" y="295">Thr 84</text>
+        <text x="118" y="316">Lys 95</text><text x="118" y="337">Lys 17</text>
+        <text x="118" y="358">Thr 4</text><text x="118" y="379">Leu 88</text>
+        <text x="118" y="400">Ala 70</text><text x="118" y="421">Phe 85</text>
+      </g>
+
+      <g fill="var(--donor)">
+        <rect x="126" y="54" width="534" height="13" rx="1"/>
+        <rect x="126" y="75" width="416" height="13" rx="1"/>
+        <rect x="126" y="96" width="373" height="13" rx="1" opacity="0.45"/>
+        <rect x="126" y="138" width="344" height="13" rx="1"/>
+        <rect x="126" y="243" width="218" height="13" rx="1"/>
+        <rect x="126" y="264" width="193" height="13" rx="1"/>
+        <rect x="126" y="327" width="136" height="13" rx="1"/>
+        <rect x="126" y="348" width="133" height="13" rx="1"/>
+      </g>
+      <g fill="var(--acceptor)">
+        <rect x="126" y="117" width="365" height="13" rx="1"/>
+        <rect x="126" y="159" width="328" height="13" rx="1"/>
+        <rect x="126" y="180" width="328" height="13" rx="1"/>
+        <rect x="126" y="222" width="239" height="13" rx="1"/>
+        <rect x="126" y="285" width="167" height="13" rx="1"/>
+        <rect x="126" y="306" width="150" height="13" rx="1"/>
+        <rect x="126" y="369" width="128" height="13" rx="1"/>
+        <rect x="126" y="390" width="94" height="13" rx="1"/>
+        <rect x="126" y="411" width="27" height="13" rx="1"/>
+      </g>
+      <rect x="126" y="201" width="276" height="13" rx="1" fill="var(--heme)"/>
+
+      <g class="s-val">
+        <text x="668" y="65">95.3</text><text x="550" y="86">74.3</text>
+        <text x="507" y="107">66.6</text><text x="499" y="128">65.1</text>
+        <text x="478" y="149">61.4</text><text x="462" y="170">58.6</text>
+        <text x="462" y="191">58.5</text><text x="410" y="212">49.3</text>
+        <text x="373" y="233">42.6</text><text x="352" y="254">39.0</text>
+        <text x="327" y="275">34.4</text><text x="301" y="296">29.8</text>
+        <text x="284" y="317">26.7</text><text x="270" y="338">24.2</text>
+        <text x="267" y="359">23.8</text><text x="262" y="380">22.9</text>
+        <text x="228" y="401">16.7</text><text x="161" y="422">4.8</text>
+      </g>
+
+      <g class="s-lab">
+        <rect x="126" y="440" width="11" height="11" fill="var(--donor)"/>
+        <text x="144" y="450">donor side</text>
+        <rect x="236" y="440" width="11" height="11" fill="var(--acceptor)"/>
+        <text x="254" y="450">acceptor side</text>
+        <rect x="368" y="440" width="11" height="11" fill="var(--heme)"/>
+        <text x="386" y="450">heme (the oxygen-carrying cofactor)</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption>Valine 6, the mutated residue, supplies <b>a fifth of the entire join on its
+  own</b>. Two other things stand out. Phenylalanine 85, one of the three residues usually named
+  as lining the "pocket", contributes almost nothing, because it is already buried before the
+  grip forms. And the heme itself, the iron-bearing disc that carries oxygen, is part of the
+  contact surface. That becomes important later.</figcaption>
+</figure>
+
+<h2>Why you do not have to block them all</h2>
+
+<p>This is the least intuitive part, and it is the reason the whole idea is worth pursuing.</p>
+
+<p>Fibers do not start growing the instant hemoglobin loses its oxygen. There is a lag, called the
+delay time, while enough molecules happen to clump together to seed a fiber. A red cell crosses a
+capillary in roughly one second. If the delay is longer than the crossing, the cell gets back to
+the lungs, picks up oxygen, and the risk passes. If the delay is shorter, the cell sickles while
+it is in the narrowest part of the circulation.</p>
+
+<p>That lag depends on hemoglobin concentration with a ferocity that has no real parallel in
+everyday life. Measured values put it at around the thirtieth power. Take away a tenth of the
+usable hemoglobin and the delay does not grow by a tenth, it grows by a factor of about twenty.</p>
+
+<figure>
+  <span class="fignum">Figure 3</span>
+  <span class="figtitle">Drag the slider: how much blocking is enough?</span>
+  <div class="plot">
+    <svg viewBox="0 0 760 352" role="img" aria-label="Log-scale curve of the delay-time multiplier against the fraction of hemoglobin neutralised. Blocking 10 percent multiplies the delay about 24 times; 20 percent about 800 times; 30 percent about 44,000 times.">
+      <rect x="501.3" y="48" width="214.7" height="252" fill="var(--acceptor)" opacity="0.1"/>
+      <text class="s-tiny" x="608" y="40" text-anchor="middle" fill="var(--acceptor)">FETAL HAEMOGLOBIN RANGE</text>
+      <g stroke="var(--rule)" stroke-width="1">
+        <line x1="72" y1="300" x2="716" y2="300"/>
+        <line x1="72" y1="249.6" x2="716" y2="249.6"/>
+        <line x1="72" y1="199.2" x2="716" y2="199.2"/>
+        <line x1="72" y1="148.8" x2="716" y2="148.8"/>
+        <line x1="72" y1="98.4" x2="716" y2="98.4"/>
+        <line x1="72" y1="48" x2="716" y2="48"/>
+      </g>
+      <g class="s-val" text-anchor="end">
+        <text x="64" y="304">1×</text><text x="64" y="253.6">10×</text>
+        <text x="64" y="203.2">100×</text><text x="64" y="152.8">1,000×</text>
+        <text x="64" y="102.4">10,000×</text><text x="64" y="52">100,000×</text>
+      </g>
+      <g class="s-val" text-anchor="middle">
+        <text x="72" y="322">0%</text><text x="179.3" y="322">5%</text>
+        <text x="286.7" y="322">10%</text><text x="394" y="322">15%</text>
+        <text x="501.3" y="322">20%</text><text x="608.7" y="322">25%</text>
+        <text x="716" y="322">30%</text>
+      </g>
+      <text class="s-lab" x="394" y="344" text-anchor="middle">share of hemoglobin neutralised</text>
+      <polyline fill="none" stroke="var(--donor)" stroke-width="2.5" stroke-linejoin="round"
+        points="72.0,300.0 82.7,296.7 93.5,293.4 104.2,290.1 114.9,286.7 125.7,283.4 136.4,280.0 147.1,276.6 157.9,273.2 168.6,269.8 179.3,266.3 190.1,262.9 200.8,259.4 211.5,255.9 222.3,252.3 233.0,248.8 243.7,245.2 254.5,241.7 265.2,238.1 275.9,234.5 286.7,230.8 297.4,227.2 308.1,223.5 318.9,219.8 329.6,216.1 340.3,212.3 351.1,208.6 361.8,204.8 372.5,201.0 383.3,197.1 394.0,193.3 404.7,189.4 415.5,185.5 426.2,181.6 436.9,177.6 447.7,173.7 458.4,169.7 469.1,165.7 479.9,161.6 490.6,157.6 501.3,153.5 512.1,149.4 522.8,145.2 533.5,141.0 544.3,136.8 555.0,132.6 565.7,128.4 576.5,124.1 587.2,119.8 597.9,115.5 608.7,111.1 619.4,106.7 630.1,102.3 640.9,97.8 651.6,93.3 662.3,88.8 673.1,84.3 683.8,79.7 694.5,75.1 705.3,70.5 716.0,65.8"/>
+      <line id="mk-line" x1="501.3" y1="300" x2="501.3" y2="153.5"
+            stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle id="mk-dot" cx="501.3" cy="153.5" r="6" fill="var(--donor)"
+              stroke="var(--surface)" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="control">
+    <label for="occ">Share of hemoglobin molecules neutralised</label>
+    <input type="range" id="occ" min="0" max="30" step="1" value="20"
+           aria-describedby="occ-readout">
+    <div class="grid" id="grid" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <dl class="readout" id="occ-readout">
+      <div><dt>Blocked</dt><dd id="r-pct">20 in 100</dd></div>
+      <div><dt>Delay time grows</dt><dd id="r-mult">808×</dd></div>
+      <div><dt>Drug needed, per day</dt><dd id="r-dose">≈0.7 g</dd></div>
+    </dl>
+    <p class="verdict-line" id="r-verdict">Enough. Fetal hemoglobin protects people at roughly
+    this level, and it is the target any realistic drug would aim for.</p>
+  </div>
+  <figcaption>The shaded band is the amount of fetal hemoglobin that protects people who
+  naturally make it into adulthood, which is the one benchmark here taken from patients rather
+  than from a calculation. The dose figure assumes a small molecule of about 300 daltons; the
+  reasoning is in Figure 4.</figcaption>
+</figure>
+
+<h2>The catch: hemoglobin is everywhere</h2>
+
+<p>A drug that works by physically covering a patch has to be present in roughly the same numbers
+as the thing it covers. Most drugs do not face this problem, because most targets are enzymes or
+receptors present in tiny quantities. Hemoglobin is not.</p>
+
+<figure>
+  <span class="fignum">Figure 4</span>
+  <span class="figtitle">What "block one in five" costs</span>
+  <div class="plot" style="padding:1.1rem">
+    <div class="meas" style="border-top:none;margin:0">
+      <div><span>Hemoglobin inside a red cell</span><span>330 g/L, about 5 mM</span></div>
+      <div><span>Hemoglobin in one adult body</span><span>≈750 g</span></div>
+      <div><span>Molecules to neutralise for 20%</span><span>2.3 mmol</span></div>
+      <div><span>Drug required at 300 daltons</span><span>≈0.7 g per day</span></div>
+      <div><span>A typical daily drug dose</span><span>10–100 mg</span></div>
+      <div><span>Voxelotor, which really did this</span><span>1,500 mg per day</span></div>
+    </div>
+  </div>
+  <figcaption>Hemoglobin inside a red cell is about as concentrated as syrup, and one of the
+  most abundant proteins in the body. Covering a fifth of it means swallowing close to a gram of
+  drug every day for life. That is achievable for a small molecule and impossible for anything
+  large, which rules out the elegant big designs people reach for first. One useful consequence:
+  <b>the drug does not need to bind tightly.</b> Anything that sticks even weakly will do, so the
+  job is to keep the molecule small rather than to make it potent.</figcaption>
+</figure>
+
+<h2>Hemoglobin has almost nowhere to grab</h2>
+
+<p>Drugs usually work by dropping into a pocket, a cavity in the protein's surface shaped like the
+drug. Hemoglobin barely has any. Its one real cavity is the slot that holds the heme, and that is
+permanently occupied.</p>
+
+<p>You can put a number on how pocket-like a spot is by asking, from a point just off the
+surface, what fraction of directions run into more protein. A flat surface scores about
+<span class="mono">0.25</span>. A genuine pocket scores about <span class="mono">0.6</span>. The
+useful move is to measure the two candidate sites alongside two reference points: the heme slot,
+and the one site on hemoglobin that a real approved drug ever managed to use.</p>
+
+<figure>
+  <span class="fignum">Figure 5</span>
+  <span class="figtitle">How pocket-like is each site, measured the same way</span>
+  <div class="plot">
+    <svg viewBox="0 0 760 306" role="img" aria-label="Bar chart of enclosure scores. The heme pocket scores 0.57, the alpha-cleft that voxelotor binds scores 0.56 in the R state and 0.41 to 0.45 in the T state, the acceptor depression scores 0.42, and the donor face scores 0.24.">
+      <line x1="258" y1="48" x2="258" y2="258" stroke="var(--rule)" stroke-width="1"/>
+      <line x1="443.7" y1="48" x2="443.7" y2="258" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="703.7" y1="48" x2="703.7" y2="258" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <text class="s-tiny" x="443.7" y="40" text-anchor="middle">FLAT 0.25</text>
+      <text class="s-tiny" x="696" y="40" text-anchor="end">REAL POCKET 0.60</text>
+
+      <g class="s-lab" text-anchor="end">
+        <text x="250" y="74">heme slot (heme removed)</text>
+        <text x="250" y="114">α-cleft, oxygenated</text>
+        <text x="250" y="154">α-cleft, deoxygenated</text>
+        <text x="250" y="194">acceptor depression</text>
+        <text x="250" y="234">donor face (Val6)</text>
+      </g>
+      <rect x="258" y="58" width="423" height="22" rx="1" fill="var(--heme)"/>
+      <rect x="258" y="98" width="416" height="22" rx="1" fill="var(--muted)"/>
+      <rect x="258" y="138" width="319" height="22" rx="1" fill="var(--muted)" opacity="0.6"/>
+      <rect x="258" y="178" width="312" height="22" rx="1" fill="var(--acceptor)"/>
+      <rect x="258" y="218" width="178" height="22" rx="1" fill="var(--donor)"/>
+
+      <g class="s-val">
+        <text x="689" y="74">0.57</text><text x="682" y="114">0.56</text>
+        <text x="585" y="154">0.43</text><text x="578" y="194">0.42</text>
+        <text x="444" y="234">0.24</text>
+      </g>
+      <text class="s-lab" x="258" y="284">Both candidate sites are shallow. So was the site that worked.</text>
+    </svg>
+  </div>
+  <figcaption>The α-cleft is where voxelotor, an approved sickle cell drug, attached itself. It
+  scores barely better than the acceptor depression and no better than a shallow dish. So "there
+  is no pocket here" is not the objection it first appears to be, because there was no real
+  pocket at the site that worked either. The donor face, though, is the flattest thing in the
+  molecule.</figcaption>
+</figure>
+
+<h2>Two places to attack, and only one of them is safe</h2>
+
+<p>There are two faces to this handshake. You can block the bump, or you can block the dent. They
+look symmetric and they are not.</p>
+
+<p>The dent has far better evidence behind it. Fetal hemoglobin resists sickling largely because
+of a single difference at position 87, right on that face, and an approved gene therapy works by
+putting that same change into adult hemoglobin. Human genetics has already proved that face
+controls the grip.</p>
+
+<p>The problem is where the dent sits. It is built into the same corner of the protein as the
+heme, the iron-bearing disc that actually carries oxygen, and the machinery that lets hemoglobin
+know when to release it.</p>
+
+<figure>
+  <span class="fignum">Figure 6</span>
+  <span class="figtitle">Distance from the iron atom that carries oxygen</span>
+  <div class="plot">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Distance ruler in angstroms from the heme iron. The proximal histidine is at 4.0, effector-site contacts at 5.1 and 6.6, the acceptor depression at 8.2, and the donor face far out at 30.7 angstroms.">
+      <rect x="60" y="118" width="188.6" height="84" fill="var(--donor)" opacity="0.1"/>
+      <text class="s-tiny" x="154" y="110" text-anchor="middle" fill="var(--donor)">THE OXYGEN MACHINERY</text>
+
+      <line x1="60" y1="202" x2="720" y2="202" stroke="var(--muted)" stroke-width="1.5"/>
+      <g stroke="var(--muted)" stroke-width="1">
+        <line x1="60" y1="202" x2="60" y2="212"/><line x1="154.3" y1="202" x2="154.3" y2="212"/>
+        <line x1="248.6" y1="202" x2="248.6" y2="212"/><line x1="342.9" y1="202" x2="342.9" y2="212"/>
+        <line x1="437.1" y1="202" x2="437.1" y2="212"/><line x1="531.4" y1="202" x2="531.4" y2="212"/>
+        <line x1="625.7" y1="202" x2="625.7" y2="212"/><line x1="720" y1="202" x2="720" y2="212"/>
+      </g>
+      <g class="s-val" text-anchor="middle">
+        <text x="60" y="230">0</text><text x="154.3" y="230">5</text>
+        <text x="248.6" y="230">10</text><text x="342.9" y="230">15</text>
+        <text x="437.1" y="230">20</text><text x="531.4" y="230">25</text>
+        <text x="625.7" y="230">30</text><text x="720" y="230">35 Å</text>
+      </g>
+
+      <g fill="var(--heme)">
+        <circle cx="60" cy="202" r="6"/>
+        <circle cx="135.4" cy="202" r="4"/><circle cx="156.2" cy="202" r="4"/>
+        <circle cx="184.5" cy="202" r="4"/><circle cx="218.4" cy="202" r="4"/>
+        <circle cx="222.2" cy="202" r="4"/>
+      </g>
+      <text class="s-lab" x="60" y="256" text-anchor="middle">iron</text>
+
+      <line x1="214.6" y1="202" x2="214.6" y2="76" stroke="var(--acceptor)" stroke-width="1.5"/>
+      <circle cx="214.6" cy="202" r="7" fill="var(--acceptor)"/>
+      <text class="s-key" x="222" y="64" fill="var(--acceptor)">acceptor depression</text>
+      <text class="s-val" x="222" y="80">8.2 Å — inside the machinery</text>
+
+      <line x1="638.9" y1="202" x2="638.9" y2="132" stroke="var(--donor)" stroke-width="1.5"/>
+      <circle cx="638.9" cy="202" r="7" fill="var(--donor)"/>
+      <text class="s-key" x="632" y="120" text-anchor="end" fill="var(--donor)">donor face</text>
+      <text class="s-val" x="632" y="136" text-anchor="end">30.7 Å — well clear of it</text>
+
+      <path d="M130 268 l0 8 l97 0 l0 -8" fill="none" stroke="var(--muted)" stroke-width="1"/>
+      <text class="s-lab" x="178" y="292" text-anchor="middle">heme and effector-site residues</text>
+    </svg>
+  </div>
+  <div class="meas">
+    <div><span>His92, which anchors the heme iron</span><span>4.0 Å</span></div>
+    <div><span>His143, oxygen-release regulator</span><span>5.1 Å</span></div>
+    <div><span>Lys82, oxygen-release regulator</span><span>6.6 Å</span></div>
+    <div><span>The acceptor depression</span><span>8.2 Å</span></div>
+    <div><span>Tyr145, holds the deoxygenated shape</span><span>8.4 Å</span></div>
+    <div><span>The donor face around Val6</span><span>30.7 Å</span></div>
+  </div>
+  <figcaption>The dent sits <b>8.2 Å from the iron atom</b>, and <span class="mono">4.0 Å</span>
+  from the histidine that holds that iron in place. It is also within
+  <span class="mono">7 Å</span> of the contacts that regulate when oxygen is released. The bump,
+  by contrast, is <span class="mono">30.7 Å</span> away from all of it, on a quiet part of the
+  surface.</figcaption>
+</figure>
+
+<p>This matters because of what happened to voxelotor. It was approved in 2019, and
+<strong>withdrawn from every market in September 2024</strong> after follow-up data showed more
+pain crises and more deaths than placebo. It worked by changing hemoglobin's grip on oxygen. The
+lesson is that interfering with oxygen delivery in order to stop sickling is a bargain that can go
+badly wrong, so a new drug should avoid touching that machinery at all if it can.</p>
+
+<div class="cards">
+  <div class="card donor">
+    <h4>Block the bump</h4>
+    <p class="sub">The donor face, around Val6</p>
+    <dl>
+      <dt>Grip available to a small drug</dt>
+      <dd>54% of the join</dd>
+      <dt>Distance from the oxygen machinery</dt>
+      <dd class="good">30.7 Å — structurally unable to disturb it</dd>
+      <dt>Tells sick hemoglobin from healthy</dt>
+      <dd class="good">Yes, for free. The target is the mutation itself</dd>
+      <dt>How pocket-like</dt>
+      <dd class="bad">0.24 — the flattest site in the protein</dd>
+      <dt>Human evidence it works</dt>
+      <dd class="bad">Only the mutation itself</dd>
+    </dl>
+  </div>
+  <div class="card acceptor">
+    <h4>Block the dent</h4>
+    <p class="sub">The acceptor depression, around Phe85</p>
+    <dl>
+      <dt>Grip available to a small drug</dt>
+      <dd>38% of the join</dd>
+      <dt>Distance from the oxygen machinery</dt>
+      <dd class="bad">8.2 Å — sitting inside it</dd>
+      <dt>Tells sick hemoglobin from healthy</dt>
+      <dd class="bad">No. This face is identical in healthy hemoglobin</dd>
+      <dt>How pocket-like</dt>
+      <dd class="good">0.42 — as good as the site that worked</dd>
+      <dt>Human evidence it works</dt>
+      <dd class="good">An approved gene therapy and two natural variants</dd>
+    </dl>
+  </div>
+</div>
+
+<p class="pull">The evidence points one way and the safety points the other. That is the whole
+decision.</p>
+
+<p>The recommendation is to go after the bump, and not because it is the easier chemistry. It
+plainly is not. It is because the two options fail differently. If nothing sticks to the flat
+donor face, you find out within months and you have spent a screen. If something sticks to the
+dent and quietly disturbs oxygen delivery, you may rebuild voxelotor's problem in a molecule that
+cannot even tell sick hemoglobin from healthy, and the genetics will keep reassuring you that the
+target is sound while you do it. Being <span class="mono">4.0 Å</span> from the histidine that
+holds the iron is a fact about the structure that no amount of chemistry removes.</p>
+
+<p>There is a second reason, and for a drug it may be the stronger one. Every existing sickle cell
+medicine acts on normal blood chemistry and gets its safety margin from careful dosing. A molecule
+aimed at the valine bump would be reading the mutation directly, so it would be the first one with
+a built-in reason to leave healthy hemoglobin alone.</p>
+
+<div class="note">
+  <h3>The dent is still worth a visit, as an experiment rather than a drug</h3>
+  <p>Everything that makes the acceptor face a bad drug target is irrelevant to a research tool.
+  A tool compound does not have to be swallowed, get into cells, or be small. So the sensible use
+  of that face is to build a deliberately unsuitable molecule, glue it on, and ask one question:
+  does covering the dent stop fibers forming without disturbing oxygen delivery?</p>
+  <p>Genetics already says the answer should be yes, because the gene therapy change at position
+  87 blocks sickling with normal oxygen binding. If a molecule parked on the same face cannot
+  manage that, the problem is chemistry rather than biology, and the entire approach to that face
+  is finished. Either answer is worth having, and both would also calibrate the experiments needed
+  to pursue the bump.</p>
+</div>
+
+<h2>How this was checked, and what could still be wrong</h2>
+
+<p>Every number on this page was computed from published crystal structures, not taken from
+memory. The main structure is <span class="mono">2HBS</span>, deoxygenated sickle hemoglobin.
+Three others provide controls: <span class="mono">5E6E</span> is the same sickle protein in its
+oxygenated shape, where the handshake should be absent, and it is.
+<span class="mono">2DN2</span> and <span class="mono">2DN1</span> are healthy hemoglobin in both
+shapes, which separates the effect of the mutation from the effect of oxygen.</p>
+
+<p>The analysis was made to check itself. Human genetics has already identified which residues on
+the acceptor face matter, so any method worth trusting has to rediscover them before its novel
+predictions mean anything. It does: valine 6 comes out first, threonine 87 fourth and aspartate 73
+seventh out of thirty-two.</p>
+
+<h3>The honest caveats</h3>
+
+<p>Crystal packing is a model of the fiber rather than the fiber itself. The arrangement in 2HBS
+is the one long identified with the real fiber contact, but a serious design effort should repeat
+this against a direct image of a fiber.</p>
+
+<p>The thirtieth-power relationship assumes a blocked hemoglobin molecule is completely shut out
+of the fiber, the way fetal hemoglobin is. If blocked molecules get partly built in anyway, every
+multiplier in Figure 3 is too generous. Nobody has measured this for a drug, and it is the first
+experiment that should be done.</p>
+
+<p>Two claims made earlier in this work turned out to be wrong and were withdrawn. A proposed
+attachment point was described as preferring the deoxygenated shape, on the strength of a surface
+measurement; the experimental literature says the opposite, and reading chemical reactivity off a
+surface area was a mistake. An arithmetic slip also understated the figure for blocking 30% by a
+factor of seventeen. Both are corrected here.</p>
+
+<footer>
+  <p>Measurements computed from PDB entries 2HBS, 5E6E, 2DN2 and 2DN1. Buried surface areas by
+  Shrake–Rupley with a 1.4 Å probe, heme included and water excluded. The oxygen-affinity figure
+  quoted for the gene therapy variant comes from transgenic mice and should be confirmed in human
+  protein. Delay-time exponents of 30 to 50 are reported in the literature; this page uses 30,
+  the more conservative choice.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var slider = document.getElementById('occ');
+  var grid = document.getElementById('grid');
+  var dots = grid ? grid.querySelectorAll('i') : [];
+  var pctEl = document.getElementById('r-pct');
+  var multEl = document.getElementById('r-mult');
+  var doseEl = document.getElementById('r-dose');
+  var verdictEl = document.getElementById('r-verdict');
+  var line = document.getElementById('mk-line');
+  var dot = document.getElementById('mk-dot');
+  if (!slider) return;
+
+  function fmt(n) {
+    if (n < 10) return n.toFixed(1).replace(/\.0$/, '');
+    if (n < 10000) return Math.round(n).toLocaleString('en-US');
+    return Math.round(n / 100) * 100 >= 1000000
+      ? (n / 1000000).toFixed(1) + ' million'
+      : Math.round(n).toLocaleString('en-US');
+  }
+
+  function verdict(p, m) {
+    if (p === 0) return 'Nothing blocked. Fibers form on the schedule the disease sets, which can be faster than a red cell crosses a capillary.';
+    if (m < 10) return 'Not enough. A delay this short still leaves cells sickling inside the smallest vessels.';
+    if (m < 100) return 'Borderline. Some cells would escape the capillaries before fibers set, many would not.';
+    if (m < 2000) return 'Enough. Fetal hemoglobin protects people at roughly this level, and it is the target any realistic drug would aim for.';
+    return 'More than enough, and more than a swallowable dose can deliver. The limit here is the gram of drug it would take, not the biology.';
+  }
+
+  function update() {
+    var p = +slider.value;
+    var m = Math.pow(1 - p / 100, -30);
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('on', i < p);
+    }
+    pctEl.textContent = p + ' in 100';
+    multEl.textContent = fmt(m) + '×';
+    var mg = p * 35;
+    doseEl.textContent = p === 0 ? 'none'
+      : mg < 1000 ? '≈' + mg + ' mg' : '≈' + (mg / 1000).toFixed(2) + ' g';
+    verdictEl.textContent = verdict(p, m);
+
+    var x = 72 + p / 30 * 644;
+    var y = 300 - Math.log10(m) / 5 * 252;
+    line.setAttribute('x1', x); line.setAttribute('x2', x);
+    line.setAttribute('y2', y);
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+  }
+
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>
